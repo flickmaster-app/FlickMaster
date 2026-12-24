@@ -120,9 +120,9 @@
       <h1 aria-label="StreamMaster"><span>Stream</span><span>Master</span></h1>
       <p class="lead">The last stream player you'll ever need for your movies and shows.</p>
       <div class="actions">
-        <a class="button" data-to="releases/latest/download/StreamMaster.apk" href="#install">
+        <a class="button" id="download" data-to="releases/latest" href="#install">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></svg>
-          Download APK</a>
+          <span>Download APK</span></a>
         <a class="plain" data-to="blob/HEAD/README.md#add-ons" href="#install">How add-ons work</a>
       </div>
       <p class="fine">Android 7 or newer, and Android TV</p>
@@ -246,6 +246,13 @@
     repo = host.slice(0, -10) + "/" + (first && !first.includes(".") ? first : host);
   }
   if (repo) document.querySelectorAll("[data-to]").forEach((a) => { a.href = "https://github.com/" + repo + "/" + a.dataset.to; });
+  // The download button: the newest version's number and file. Without an answer it opens the releases page.
+  if (repo) fetch("https://api.github.com/repos/" + repo + "/releases/latest").then((r) => r.ok ? r.json() : null).then((latest) => {
+    const apk = latest && latest.assets.find((f) => f.name.endsWith(".apk")), button = document.getElementById("download");
+    if (!apk) return;
+    button.href = apk.browser_download_url;
+    button.querySelector("span").textContent = "Download version " + latest.tag_name.replace(/^v/, "");
+  }).catch(() => {});
 
   // The app's mosaic: rows of triangles in close shades of one colour.
   const random = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;

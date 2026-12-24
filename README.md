@@ -40,13 +40,13 @@ Works on Android 7 or newer, and on Android TV.
 
 **On a phone**
 
-1. Open the [latest version](../../releases/latest) and tap **StreamMaster.apk**.
+1. Open the [latest version](../../releases/latest) and tap the file ending in **.apk**, such as StreamMaster-0.1.95.apk. The number is the version.
 2. Open the file when it has downloaded. If Android asks, allow your browser to install apps.
 3. Tap **Install**.
 
 **On a TV**
 
-1. Copy **StreamMaster.apk** to a USB stick, or open this page in a browser or downloader app on the TV.
+1. Copy the same **.apk** file to a USB stick, or open this page in a browser or downloader app on the TV.
 2. Open the file. If Android asks, allow that app to install others.
 3. Choose **Install**.
 
