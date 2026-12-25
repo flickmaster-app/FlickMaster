@@ -1,6 +1,6 @@
 # Make an add-on
 
-An add-on answers questions from StreamMaster, such as "what can you play for this title?" You can write one as a small JavaScript package that runs on the device, or host one on your own web server.
+An add-on answers questions from FlickMaster, such as "what can you play for this title?" You can write one as a small JavaScript package that runs on the device, or host one on your own web server.
 
 New here? See [how add-ons work](../README.md#add-ons) first.
 
@@ -53,7 +53,7 @@ This one plays a single free film.
 
 2. Change the title and the link to a film you're allowed to share. Write the title in lower case without punctuation.
 3. Zip the two files.
-4. In StreamMaster, open **Account → Video sources → Upload a .zip file** and choose the zip.
+4. In FlickMaster, open **Account → Video sources → Upload a .zip file** and choose the zip.
 5. Open the film's page and press Play.
 
 If it doesn't work, open the add-on's page and read **Recent activity**. Anything you write with `log.info(...)` appears there.
@@ -90,8 +90,10 @@ If it doesn't work, open the add-on's page and read **Recent activity**. Anythin
 | `types` | `movie`, `series` or both |
 | `resources` | What it can do (next table) |
 | `idPrefixes` | Only ask about titles with these ids. `["tt"]` means titles with an IMDb id. Empty means any title. |
+| `primary` | `true` if it should come first among add-ons that do the same job. FlickMaster then ticks **Make primary** when someone installs or updates it; they can untick it. Files on the device still come before it. Leave it out for add-ons that are only a backup. |
+| `minAppVersion` | The oldest FlickMaster version your add-on works with, such as `"0.1.110"`. On an older version, FlickMaster asks people to update the app first instead of installing it. Leave it out if it works everywhere. |
 | `permissions.hosts` | The only sites its code may contact |
-| `settings` | What the user can fill in. StreamMaster builds the settings page for you. |
+| `settings` | What the user can fill in. FlickMaster builds the settings page for you. |
 
 | In `resources` | You write | It provides |
 |---|---|---|
@@ -113,10 +115,32 @@ Write hosts as `api.example.com`, `*.example.com` or `192.168.1.*`. Use `setting
 | `text`, `password`, `url` | A text box | Text |
 | `number` | A number box | A number |
 | `boolean` | A switch | `true` or `false` |
-| `select` | A list, pick one | The chosen `value` |
+| `select` | Buttons side by side for a few short options, otherwise a list; pick one | The chosen `value` |
 | `multiselect` | A list, pick any | An array of chosen `value`s |
 
-`select` and `multiselect` need `"options": [{ "value": "en", "label": "English" }]`. You can add a `description`, a `default`, and `"required": true` to any setting.
+`select` and `multiselect` need `"options": [{ "value": "en", "label": "English" }]`. You can add a `description`, a `default`, and `"required": true` to any setting. Descriptions are always shown in full, so write as much as people need.
+
+To sort settings into sections, put those that belong together inside a group. All settings share one card, and each group gets its own heading in it:
+
+```json
+"settings": [
+  { "key": "firstOnly", "label": "Stop at the first server that works", "type": "boolean", "default": true },
+  {
+    "group": "Servers",
+    "description": "Switch off the ones you don't want to use.",
+    "settings": [
+      { "key": "serverA", "label": "Server A", "type": "boolean", "default": true },
+      { "key": "serverB", "label": "Server B", "type": "boolean", "default": true }
+    ]
+  }
+]
+```
+
+The group's `description` is optional. Your code gets every setting by its `key` as usual, such as `ctx.settings.serverA`, whichever group it's in. Settings without a group come first, and a group can't contain another group.
+
+If you change a setting's type in an update, for example from `select` with "on" and "off" to `boolean`, people who already saved it keep the old value until they press **Save** again. Make your code accept both.
+
+Groups need a FlickMaster version newer than 0.1.106. Older versions can't install an add-on that has them. Those versions don't know `minAppVersion` either, so they show a general error instead of asking for an update.
 
 ## Video
 
@@ -184,7 +208,7 @@ Every field is optional, but each result needs a `url` or some `data` for `resol
 
 `resolve` returns the link as text, or an object with `url` and any of `headers`, `subtitles`, `mimeType`, `chapters` and `expiresAt`.
 
-If a link stops working, StreamMaster may ask you for a new one, so give each result a steady `id`.
+If a link stops working, FlickMaster may ask you for a new one, so give each result a steady `id`.
 
 ## Subtitles
 
@@ -224,7 +248,7 @@ List your catalogues in the manifest:
    "rating": 7.5, "genres": ["Travel"] }]
 ```
 
-Add `imdbId` or `tmdbId` if you know them, and StreamMaster fills in the title's page. Otherwise it calls **`meta({ type, id })`**:
+Add `imdbId` or `tmdbId` if you know them, and FlickMaster fills in the title's page. Otherwise it calls **`meta({ type, id })`**:
 
 ```json
 { "id": "myserver:7", "type": "series", "name": "Family Holidays", "description": "Our trips.",
@@ -270,11 +294,11 @@ Use `await` with all of these except `log` and `util.normalizeTitle`.
 
 You can split your code into files and import them: `import { search } from "./api.js"`. Data works too: `import films from "./films.json"`.
 
-**Limits.** Each call has 30 seconds and 64 MB of memory, and starts fresh, so keep anything you need later in `storage`. There is no access to files, other add-ons, or sites missing from `permissions.hosts`. If your code throws an error, StreamMaster shows it on your add-on's page and carries on with the others.
+**Limits.** Each call has 30 seconds and 64 MB of memory, and starts fresh, so keep anything you need later in `storage`. There is no access to files, other add-ons, or sites missing from `permissions.hosts`. If your code throws an error, FlickMaster shows it on your add-on's page and carries on with the others.
 
 ## Web pages
 
-Some sites build their content with JavaScript, so `http.get` finds nothing useful. An add-on with `"webview": true` in `permissions` can open a page in a hidden browser and read it. StreamMaster mentions this when someone opens the zip to install it, so say why in your description.
+Some sites build their content with JavaScript, so `http.get` finds nothing useful. An add-on with `"webview": true` in `permissions` can open a page in a hidden browser and read it. FlickMaster mentions this when someone opens the zip to install it, so say why in your description.
 
 ```js
 const titles = await web.use("https://example.com/films", async (page) => {
@@ -313,7 +337,7 @@ Install it with the address of its `manifest.json`.
 
 ## Add-ons that need each other
 
-If your video add-on relies on another add-on's catalogue, say so. When someone opens a playlist shared with them, StreamMaster lists the add-ons it needs, including these.
+If your video add-on relies on another add-on's catalogue, say so. When someone opens a playlist shared with them, FlickMaster lists the add-ons it needs, including these.
 
 ```json
 {
@@ -334,6 +358,8 @@ In the catalogue add-on, add `"providesIdPrefixes": ["myserver:"]`. Use `worksWi
 - **Share a zip.** Put it online and give people the address, or send them the file.
 - **Share a manifest.** Put `manifest.json` online with `"packageUrl"` set to the zip's address. People install from the address of the manifest.
 - **Update.** Raise `version`, keep the same `id`, and replace the file at the same address. Tell people a new version is out: installing it again replaces the old one. A remote add-on's answers change as soon as your server's do.
+
+To keep others from reading your files, install the add-on in FlickMaster, tap the share button on its page, switch on **Lock the shared file** and tap **Share**. The shared .zip installs as usual but can't be opened, and stays locked when passed on. It isn't a safe for secrets: never put passwords or private keys in an add-on. Keep your own unlocked copy.
 
 Before you share it, check that:
 
