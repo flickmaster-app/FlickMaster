@@ -41,7 +41,7 @@ Works on Android 7 or newer, and on Android TV.
 - M3U playlists by link or file, single channels, and XMLTV guides.
 - Choose channels by group, language or country, and save favourites and collections.
 - Follow a team or show, and get a reminder before it starts while the app is open.
-- Starts with the public channel list kept by the [iptv-org](https://github.com/iptv-org/iptv) project. Those channels are run by others: some work only in certain countries, and you can switch the list off.
+- No channels come with it: add your own playlist or a Live TV add-on.
 - Use playlists you have the right to watch.
 
 **Everything else**
@@ -90,9 +90,9 @@ When you press Play, FlickMaster asks your default video add-on first. If it has
 - **Internet Archive:** classic films marked public domain or Creative Commons
 - **Open Movies:** free films such as *Big Buck Bunny* and *Sintel*
 - **Jellyfin:** the movies and shows on your own Jellyfin server
-- **Public Channels:** channels from around the world, from the public iptv-org list, updated by itself
 - **TV Guide:** what's on now and next for many channels, from free community guides
 - **SubDL** and **SubSource:** subtitles in many languages
+- **OpenSubtitles:** more subtitles, once you add your own free key
 
 ### Add another one
 
