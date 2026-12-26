@@ -103,6 +103,7 @@ If it doesn't work, open the add-on's page and read **Recent activity**. Anythin
 | `meta` | `meta(request)` | Details of titles from your own catalogue |
 | `ratings` | `ratings(media)` | Scores |
 | `parents_guide` | `parentsGuide(media)` | What's in a title |
+| `live` | `channels()`, and `resolveChannel(channel)` if needed | Live TV channels, with a guide |
 
 ### Hosts
 
@@ -260,6 +261,38 @@ Add `imdbId` or `tmdbId` if you know them, and FlickMaster fills in the title's 
 
 `videos` lists the episodes of a series.
 
+## Live TV
+
+`channels(_, ctx)` returns all your channels at once. FlickMaster keeps them for a few hours and shows them under **Live TV**, together with the person's own playlists. The page, the guide and the player are the app's.
+
+```js
+async function channels() {
+  return {
+    channels: [
+      {
+        name: "City News",
+        id: "city-news",
+        url: "https://example.org/city.m3u8",
+        logo: "https://example.org/city.png",
+        categories: ["News"],
+        languages: ["en"],
+        countries: ["KE"],
+        guideId: "city.example",
+      },
+    ],
+    guides: ["https://example.org/guide.xml.gz"],
+  };
+}
+```
+
+- Only `name`, `id` and a `url` are needed. Keep the `id` the same between calls, because favourites depend on it.
+- `languages` and `countries` let people choose channels by them. `headers` and `number` are optional too.
+- `guides` are XMLTV files, plain or gzipped. `guideId` is the channel's id in them; without it, the channel's name is used. An id that ends in its country (`CNN.us`) keeps channels of the same name in other countries apart.
+- An add-on can bring only guides (`channels: []`): they fill in what's on for the channels people already have.
+- Already have an M3U playlist? Return `playlist: "https://example.org/channels.m3u"` instead of listing the channels.
+- A channel that is also in one of the person's own playlists is shown once, as theirs.
+- If links expire, give the channel `needsResolve: true` and anything you need in `data`. `resolveChannel(channel)` runs each time someone watches it, and returns `{ url, headers }`.
+
 ## Ratings and parents guide
 
 **`ratings(media)`** returns scores. `score` is from 0 to 1.
@@ -328,6 +361,8 @@ A remote add-on is a web server, or just a folder of files, that answers these a
 | `GET /meta/{type}/{id}.json` | `{ "meta": {...} }` |
 | `GET /ratings/{type}/{id}.json` | `{ "ratings": [...] }` |
 | `GET /parents_guide/{type}/{id}.json` | `{ "guide": {...} }` |
+| `GET /channels.json` | `{ "channels": [...], "playlist": "...", "guides": [...] }` |
+| `POST /resolve-channel` with the channel | `{ "url": "..." }` |
 
 The lists hold the same objects as above. For streams, subtitles, ratings and the parents guide, the address also carries what is known about the title: `?title=&year=&imdb=&tmdb=&season=&episode=`, plus `id` and `episodeId` for titles from a catalogue add-on. Catalogues get `skip`, `search` and `genre`.
 

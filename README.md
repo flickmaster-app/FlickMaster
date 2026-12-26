@@ -1,10 +1,11 @@
 <p align="center"><img src="assets/banner.png" alt="FlickMaster" width="100%"></p>
 
-# The best streaming, local file and add-on player in the world
+# The best streaming, IPTV, local file and add-on player in the world
 
-Movies, series and your own files, on your phone and TV, with voices you can actually hear. Free, for Android phones and Android TV.
+Movies, series, live TV and your own files, on your phone and TV, with voices you can actually hear. Free, for Android phones and Android TV.
 
 - **The best streaming player.** Press Play once. If the first source has nothing, the next is tried for you.
+- **The best IPTV player.** Add your own M3U playlist and get your channels with a TV guide, favourites, and reminders for the teams and shows you follow.
 - **The best local file player.** MKV, MP4, AVI, MOV, WebM and more, from your device, a USB drive or your Jellyfin server, with full sound, picture and subtitle controls.
 - **The best add-on player.** Install an add-on on your phone, send it to the TV in the same tap, put them in your own order, and share them with friends.
 
@@ -34,6 +35,14 @@ Works on Android 7 or newer, and on Android TV.
 - Text colour, font, size, outline or shadow, background and position, with a live preview.
 - Timing you can shift while you watch.
 - Subtitles found in your language when a video has none.
+
+**Live TV**
+
+- M3U playlists by link or file, single channels, and XMLTV guides.
+- Choose channels by group, language or country, and save favourites and collections.
+- Follow a team or show, and get a reminder before it starts while the app is open.
+- Starts with the public channel list kept by the [iptv-org](https://github.com/iptv-org/iptv) project. Those channels are run by others: some work only in certain countries, and you can switch the list off.
+- Use playlists you have the right to watch.
 
 **Everything else**
 
@@ -81,6 +90,8 @@ When you press Play, FlickMaster asks your default video add-on first. If it has
 - **Internet Archive:** classic films marked public domain or Creative Commons
 - **Open Movies:** free films such as *Big Buck Bunny* and *Sintel*
 - **Jellyfin:** the movies and shows on your own Jellyfin server
+- **Public Channels:** channels from around the world, from the public iptv-org list, updated by itself
+- **TV Guide:** what's on now and next for many channels, from free community guides
 - **SubDL** and **SubSource:** subtitles in many languages
 
 ### Add another one
