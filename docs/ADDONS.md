@@ -223,6 +223,20 @@ export default {
 
 If making a link uses up a daily limit, leave out `url` and return `needsResolve: true` with your own `data`. **`resolveSubtitle(track)`** is then called only for the subtitle the user picks. Return the link, or `{ url, format }`.
 
+### Help the app pick the right one
+
+A film comes in several versions, and a subtitle made for one can be early or late on another. Say what you know about each subtitle, and the app puts those that suit the video first:
+
+| Field | What it says |
+|---|---|
+| `releases` | The releases it was made for, as a list of names, like `["Film.2010.1080p.BluRay"]` |
+| `fps` | Frames a second of that video, as a number, like `23.976` |
+| `downloads` | How often it was downloaded, as a whole number |
+| `hearingImpaired` | `true` when sounds are described too |
+| `foreignOnly` | `true` when it only has the lines in another language |
+
+All of them are optional. Leave out what you don't know.
+
 ## Catalogues and title info
 
 List your catalogues in the manifest:
