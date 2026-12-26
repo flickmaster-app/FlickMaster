@@ -90,6 +90,7 @@ When you press Play, FlickMaster asks your default video add-on first. If it has
 - **Internet Archive:** classic films marked public domain or Creative Commons
 - **Open Movies:** free films such as *Big Buck Bunny* and *Sintel*
 - **Jellyfin:** the movies and shows on your own Jellyfin server
+- **Public Channels:** channels from around the world, from the public iptv-org list, updated by itself
 - **TV Guide:** what's on now and next for many channels, from free community guides
 - **SubDL** and **SubSource:** subtitles in many languages
 - **OpenSubtitles:** more subtitles, once you add your own free key
