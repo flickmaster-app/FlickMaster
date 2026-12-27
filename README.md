@@ -41,7 +41,7 @@ Works on Android 7 or newer, and on Android TV.
 - M3U playlists by link or file, single channels, and XMLTV guides.
 - Choose channels by group, language or country, and save favourites and collections.
 - Follow a team or show, and get a reminder before it starts while the app is open.
-- No channels come with it: add your own playlist or a Live TV add-on.
+- Public channels from the iptv-org list, or your own playlists and Live TV add-ons.
 - Use playlists you have the right to watch.
 
 **Everything else**
@@ -113,11 +113,23 @@ To copy all your add-ons at once, use **Sync with TV** in Account.
 
 ### Share one with a friend
 
-On your phone, open **Account**, tap **Share an add-on**, pick one and tap **Share**. Switch on **Lock the shared file** if you don't want others to open the file and see how it's made; it stays locked when they pass it on. They open the file with FlickMaster to install it. On a TV, the same button sends it to a phone or TV on the same Wi-Fi. Your settings and sign-ins aren't sent. An add-on that runs online is shared as its web address; check the address first, as it can contain your sign-in.
+On your phone, open **Account**, tap **Share add-ons**, tick the ones to send and tap **Share**. Several go as one file. Your friend opens it with FlickMaster, sees what's inside and installs them together. Your settings and sign-ins aren't sent.
+
+- **Lock the shared file** keeps others from opening it to see how an add-on is made. It stays locked when they pass it on.
+- An add-on that runs online is shared as its web address. Check the address first, as it can contain your sign-in.
+- On a TV, **Share** sends one add-on to a phone or TV on the same Wi-Fi.
+- A file with several add-ons needs FlickMaster 0.1.116 or newer.
+
+Only share add-ons for content you have the right to offer.
+
+### Get a friend's add-ons
+
+New here? FlickMaster asks after the welcome. Later it's under Account, on the add-on pages beside **Upload a .zip file**, and in a title's **Sources**: **Get a friend's add-ons**. Tap **Ask a friend**. It sends them a message with the steps.
 
 ### Look after them
 
 - **Switch one off** on its own page. It keeps its settings.
+- **Updates** come by themselves when the add-on's maker offers them. You're asked first if a new version wants to do or reach more. Switch it off on the add-on's page.
 - **Change the order** of video add-ons to choose which is asked first.
 - **Change catalogue** with the cloud button on Home.
 
@@ -146,12 +158,20 @@ Download it only from this page, and avoid "mod" or "premium" versions: they are
 
 Know someone who keeps turning the volume up for the talking and down for the explosions? Send them this page. If you already have the app, **Share app**, under Account, passes it straight to a friend's phone or TV.
 
+## Contact
+
+Questions, ideas and complaints, copyright ones included: the address is on the [contact page](https://flickmaster.pages.dev/contact), and in the app under **Account**, **About**.
+
+What the app stores and sends is in the [privacy policy](https://flickmaster.pages.dev/privacy). The [terms of use](https://flickmaster.pages.dev/terms) are the same as in the app.
+
 ## Make your own add-on
 
-If you know a little JavaScript, the [add-on guide](docs/ADDONS.md) takes you from an empty folder to a working add-on.
+If you know a little JavaScript, the [add-on guide](docs/ADDONS.md) takes you from an empty folder to a working add-on. It can have its own website, say what's new, update by itself and keep up to 1 MB of data on the device.
 
 ---
 
 FlickMaster doesn't host, store or distribute any videos, and isn't responsible for add-ons made by others. Use add-ons only for things you have the right to watch.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Public Channels and TV Guide use the lists kept by the volunteers of the [iptv-org](https://github.com/iptv-org) project. Films come from the [Internet Archive](https://archive.org) and the [Blender Foundation](https://studio.blender.org/films/), subtitles from SubDL, SubSource and OpenSubtitles. None of them is connected with FlickMaster.

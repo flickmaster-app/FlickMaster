@@ -69,6 +69,8 @@ If it doesn't work, open the add-on's page and read **Recent activity**. Anythin
   "version": "1.0.0",
   "description": "Plays movies from my home server",
   "author": "Your name",
+  "website": "https://example.com/my-server",
+  "updateUrl": ["https://example.com/my-server/manifest.json", "https://other.example.org/my-server/manifest.json"],
   "kind": "package",
   "entry": "main.js",
   "types": ["movie", "series"],
@@ -92,6 +94,9 @@ If it doesn't work, open the add-on's page and read **Recent activity**. Anythin
 | `idPrefixes` | Only ask about titles with these ids. `["tt"]` means titles with an IMDb id. Empty means any title. |
 | `primary` | `true` if it should come first among add-ons that do the same job. FlickMaster then ticks **Make primary** when someone installs or updates it; they can untick it. Files on the device still come before it. Leave it out for add-ons that are only a backup. |
 | `minAppVersion` | The oldest FlickMaster version your add-on works with, such as `"0.1.110"`. On an older version, FlickMaster asks people to update the app first instead of installing it. Leave it out if it works everywhere. |
+| `website` | Your add-on's own web page, starting with `https://`, for help and news. FlickMaster shows it before installing and on the add-on's page, where people can open it, or scan it on a TV. It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
+| `whatsNew` | What this version brings, in a few plain lines (`\n` starts a new one). FlickMaster shows it when people update, and on the add-on's page. It needs FlickMaster 0.1.116. Optional. |
+| `updateUrl` | Where new versions are, starting with `https://`: the address of your zip, or of a manifest with `packageUrl`. One address, or a list that's tried in order. See [Publish and update](#publish-and-update). It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
 | `permissions.hosts` | The only sites its code may contact |
 | `settings` | What the user can fill in. FlickMaster builds the settings page for you. |
 
@@ -330,7 +335,9 @@ Use `await` with all of these except `log` and `util.normalizeTitle`.
 |---|---|
 | `http.getJson(url, opts)`, `http.postJson(url, json, opts)` | Fetches JSON; fails on an HTTP error |
 | `http.get(url, opts)`, `http.post(url, body, opts)`, `http.request(opts)` | Any request. Gives `{ status, ok, url, headers, body, text(), json(), header(name) }` |
-| `storage.get(key)`, `storage.set(key, value)`, `storage.remove(key)` | Remembers things between calls, such as a sign-in |
+| `storage.get(key)`, `storage.set(key, value)`, `storage.remove(key)` | Remembers things between calls, such as a sign-in, until you remove them |
+| `cache.get(key)`, `cache.set(key, value, seconds)`, `cache.remove(key)` | Keeps things for a while, such as a list you fetched. `get` gives `null` once the time is over. Without `seconds`, it's a day |
+| `cache.use(key, seconds, make)` | What's cached, or else what your function `make` returns, cached for next time |
 | `html.select(html, selector, baseUrl)`, `html.selectFirst(...)` | Finds elements in HTML. Each has `tag`, `text`, `html`, `attrs`, `href` and `src` |
 | `util.normalizeTitle(text)` | `"Amélie & Co.!"` becomes `"amelie and co"`, for comparing titles |
 | `util.base64Encode`, `util.base64Decode`, `util.md5`, `util.sha1`, `util.sha256` | Encoding and hashes |
@@ -341,11 +348,24 @@ Use `await` with all of these except `log` and `util.normalizeTitle`.
 
 You can split your code into files and import them: `import { search } from "./api.js"`. Data works too: `import films from "./films.json"`.
 
-**Limits.** Each call has 30 seconds and 64 MB of memory, and starts fresh, so keep anything you need later in `storage`. There is no access to files, other add-ons, or sites missing from `permissions.hosts`. If your code throws an error, FlickMaster shows it on your add-on's page and carries on with the others.
+### Keep data on the device
+
+An add-on can keep up to **1 MB** on the device, for `storage` and `cache` together. Anything that can be written as JSON can go in: text, numbers, lists and objects.
+
+```js
+const films = await cache.use("films", 6 * 3600, () => http.getJson("https://api.example.com/films"));
+```
+
+- `storage` is for what you can't get again, such as a sign-in. When it doesn't fit, `storage.set` throws an error.
+- `cache` is for what you can fetch again. When room is needed, the oldest goes first. `cache.set` gives `false` if something is too big to keep.
+- It stays when your add-on updates, and goes when someone removes it. It isn't shared, synced or sent anywhere.
+- `cache` needs FlickMaster 0.1.116. If you use it, set `"minAppVersion": "0.1.116"`.
+
+**Limits.** Each call has 30 seconds and 64 MB of memory, and starts fresh, so keep anything you need later in `storage` or `cache`. There is no access to files, other add-ons, or sites missing from `permissions.hosts`. If your code throws an error, FlickMaster shows it on your add-on's page and carries on with the others.
 
 ## Web pages
 
-Some sites build their content with JavaScript, so `http.get` finds nothing useful. An add-on with `"webview": true` in `permissions` can open a page in a hidden browser and read it. FlickMaster mentions this when someone opens the zip to install it, so say why in your description.
+Some sites build their content with JavaScript, so `http.get` finds nothing useful. An add-on with `"webview": true` in `permissions` can load a page in the background, with Android's own WebView, and read it. Whoever installs an add-on sees which sites it connects to, and whether it loads web pages, so say why in your description.
 
 ```js
 const titles = await web.use("https://example.com/films", async (page) => {
@@ -404,11 +424,27 @@ In the catalogue add-on, add `"providesIdPrefixes": ["myserver:"]`. Use `worksWi
 
 ## Publish and update
 
+**Your add-on is yours.** You keep the copyright and decide how others may use it and pass it on. You're also responsible for what it does and for having the rights it needs. Add a licence or a line in the description if you want to say what's allowed.
+
 - **Share a zip.** Put it online and give people the address, or send them the file.
 - **Share a manifest.** Put `manifest.json` online with `"packageUrl"` set to the zip's address. People install from the address of the manifest.
-- **Update.** Raise `version`, keep the same `id`, and replace the file at the same address. Tell people a new version is out: installing it again replaces the old one. A remote add-on's answers change as soon as your server's do.
+- **Update.** Raise `version`, keep the same `id`, and replace the file at the same address. Installing it again always replaces the old one. A remote add-on's answers change as soon as your server's do.
+
+### Let it update by itself
+
+Set `updateUrl` in your manifest to the address of your zip, or of an online `manifest.json` with `packageUrl`. A manifest is better: FlickMaster then only downloads the zip when there's a new version. It works however people got your add-on, also from a friend's file.
+
+Each version says where the next one is. To move, put out a version at the old address with the new address in its `updateUrl`; FlickMaster looks there from then on. Keep the old address up for a while, for people who open the app rarely.
+
+`updateUrl` can also be a list. FlickMaster tries the addresses in order and goes to the next when one can't be reached or has something else on it. Put your add-on on two different sites, and each new version on both, so it can still update if one goes down.
+
+From version 0.1.116, FlickMaster looks once a day, when it opens. If the `version` there is higher and the `id` is the same, it installs it and keeps the user's settings. It asks the user first if the new version has more in `resources` or `permissions.hosts`, or now uses `webview`, or if either address doesn't start with `https://`. People can switch this off on the add-on's page.
+
+Without `updateUrl`, FlickMaster looks at the address the add-on was installed from. One installed from a file then stays as it is.
 
 To keep others from reading your files, install the add-on in FlickMaster, tap the share button on its page, switch on **Lock the shared file** and tap **Share**. The shared .zip installs as usual but can't be opened, and stays locked when passed on. It isn't a safe for secrets: never put passwords or private keys in an add-on. Keep your own unlocked copy.
+
+Friends can also pass your add-on on: **Account**, **Share add-ons** puts the ones they tick in one file, without their settings. One you've locked stays locked in it. Such a file needs FlickMaster 0.1.116 or newer to open.
 
 Before you share it, check that:
 
