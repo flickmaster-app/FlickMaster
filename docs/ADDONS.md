@@ -5,6 +5,7 @@ An add-on answers questions from FlickMaster, such as "what can you play for thi
 New here? See [how add-ons work](../README.md#add-ons) first.
 
 - [Your first add-on](#your-first-add-on)
+- [A complete example](#a-complete-example)
 - [The manifest](#the-manifest)
 - [Video](#video)
 - [Subtitles](#subtitles)
@@ -58,6 +59,17 @@ This one plays a single free film.
 
 If it doesn't work, open the add-on's page and read **Recent activity**. Anything you write with `log.info(...)` appears there.
 
+## A complete example
+
+**Commons demo** is a working add-on that uses nearly everything on this page, with comments in the code at every step. It plays freely licensed films from [Wikimedia Commons](https://commons.wikimedia.org), which has an open API and needs no key. Copy it, and take out what you don't need.
+
+- [manifest.json](commons-demo/manifest.json): what it's called, can do and may contact, its settings and where updates come from. Each field is explained under [The manifest](#the-manifest).
+- [main.js](commons-demo/main.js): the answers to FlickMaster's questions. Rows, search, title pages, video, subtitles, scores, a parents guide and a test channel, and it remembers what you played.
+- [api.js](commons-demo/api.js): getting links from an API, with caching and a second try when the server is busy.
+- [shows.json](commons-demo/shows.json): a list that comes with the add-on.
+
+To try it, [download the zip](https://flickmaster.pages.dev/assets/commons-demo.zip) and install it under **Account → Video sources → Upload a .zip file**. Then tap the cloud at the top of Home and pick **Commons demo**. Its update addresses are only examples: change them, and the `id`, before you share your own.
+
 ## The manifest
 
 `manifest.json` describes the add-on.
@@ -91,7 +103,7 @@ If it doesn't work, open the add-on's page and read **Recent activity**. Anythin
 | `kind` | `package` for JavaScript on the device, `remote` for a web server |
 | `types` | `movie`, `series` or both |
 | `resources` | What it can do (next table) |
-| `idPrefixes` | Only ask about titles with these ids. `["tt"]` means titles with an IMDb id. Empty means any title. |
+| `idPrefixes` | Only ask about titles with these ids. `["tt"]` means titles with an IMDb id, `["tmdb:"]` titles with a TMDB id, and `["tmdb:", "tt"]` either one. Your code finds them in `media.imdbId` and `media.tmdbId`. Empty means any title. |
 | `primary` | `true` if it should come first among add-ons that do the same job. FlickMaster then ticks **Make primary** when someone installs or updates it; they can untick it. Files on the device still come before it. Leave it out for add-ons that are only a backup. |
 | `minAppVersion` | The oldest FlickMaster version your add-on works with, such as `"0.1.110"`. On an older version, FlickMaster asks people to update the app first instead of installing it. Leave it out if it works everywhere. |
 | `website` | Your add-on's own web page, starting with `https://`, for help and news. FlickMaster shows it before installing and on the add-on's page, where people can open it, or scan it on a TV. It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
@@ -432,11 +444,42 @@ In the catalogue add-on, add `"providesIdPrefixes": ["myserver:"]`. Use `worksWi
 
 ### Let it update by itself
 
-Set `updateUrl` in your manifest to the address of your zip, or of an online `manifest.json` with `packageUrl`. A manifest is better: FlickMaster then only downloads the zip when there's a new version. It works however people got your add-on, also from a friend's file.
+Set `updateUrl` in your manifest to the address of an online `manifest.json`, or of your zip. It works however people got your add-on, also from a friend's file.
 
-Each version says where the next one is. To move, put out a version at the old address with the new address in its `updateUrl`; FlickMaster looks there from then on. Keep the old address up for a while, for people who open the app rarely.
+**With an online manifest.** This is the better way: the daily look only downloads a tiny file, and the zip only when there's a new version. There are two manifests, each with its own job.
 
-`updateUrl` can also be a list. FlickMaster tries the addresses in order and goes to the next when one can't be reached or has something else on it. Put your add-on on two different sites, and each new version on both, so it can still update if one goes down.
+The one **inside the zip** is the add-on itself, with all its fields. Its `updateUrl` says where to look:
+
+```json
+"version": "1.0.0",
+"updateUrl": "https://example.com/films/manifest.json"
+```
+
+The one **online**, always at that address, says what's newest and where its zip is. It needs only these fields:
+
+```json
+{
+  "id": "yourname.films",
+  "name": "My films",
+  "version": "1.1.0",
+  "kind": "package",
+  "packageUrl": "https://example.com/films/films-1.1.0.zip"
+}
+```
+
+Add `minAppVersion` there too if you use it. `packageUrl` is one address, not a list. For each new version:
+
+1. Raise `version` inside the zip, and write `whatsNew` there.
+2. Put the new zip online, under any name.
+3. Last, change `version` and `packageUrl` in the online manifest. Use the same `version` as in the zip: if only the online one is higher, the zip is downloaded each day and never installed.
+
+**With only a zip.** Set `updateUrl` to the zip's own address and replace the zip there for each new version. Its address must stay the same, so leave the version out of its name. The whole zip is downloaded at each look, so this suits small add-ons.
+
+Either way, the address must give the file itself, not a page with a download button. The address can end in anything: FlickMaster looks at what's in the file, not at its name. Only an add-on on a web server needs the name `manifest.json`.
+
+Only the `updateUrl` inside the installed add-on counts, so each version says where the next one is. To move, put out a version at the old address with the new address in its `updateUrl`; FlickMaster looks there from then on. Keep the old address up for a while, for people who open the app rarely.
+
+`updateUrl` can also be a list. FlickMaster tries the addresses in order and goes to the next when one can't be reached or has something else on it. Put an online manifest on two different sites, each with a `packageUrl` to the zip on its own site: if the manifest or the zip of the first can't be downloaded, the second is used. Put each new version on both, because a site that still has the old one counts as nothing new.
 
 From version 0.1.116, FlickMaster looks once a day, when it opens. If the `version` there is higher and the `id` is the same, it installs it and keeps the user's settings. It asks the user first if the new version has more in `resources` or `permissions.hosts`, or now uses `webview`, or if either address doesn't start with `https://`. People can switch this off on the add-on's page.
 

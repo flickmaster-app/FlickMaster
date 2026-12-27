@@ -1,0 +1,65 @@
+{
+  "id": "demo.commons",
+  "name": "Commons demo",
+  "version": "1.0.0",
+  "description": "An example for people who write add-ons. Plays freely licensed films from Wikimedia Commons, remembers what you played, and shows one test channel if you switch it on.",
+  "author": "Your name",
+  "website": "https://commons.wikimedia.org/wiki/Commons:Welcome",
+  "whatsNew": "- First version\n- Cartoons and silent films, with subtitles\n- A row with what you played last",
+  "updateUrl": [
+    "https://example.com/commons-demo/manifest.json",
+    "https://example.org/commons-demo/manifest.json"
+  ],
+  "minAppVersion": "0.1.116",
+  "kind": "package",
+  "entry": "main.js",
+  "types": ["movie", "series"],
+  "resources": ["catalog", "meta", "stream", "subtitles", "ratings", "parents_guide", "live"],
+  "idPrefixes": ["commons:"],
+  "providesIdPrefixes": ["commons:"],
+  "permissions": { "hosts": ["commons.wikimedia.org"] },
+  "catalogs": [
+    { "id": "films", "name": "Commons: free films", "type": "movie", "extra": ["search", "genre", "skip"], "genres": ["Cartoons", "Short cartoons", "Silent films"] },
+    { "id": "again", "name": "Commons: played lately", "type": "movie" },
+    { "id": "shows", "name": "Commons: shows", "type": "series" }
+  ],
+  "settings": [
+    { "key": "row", "label": "What the first row shows", "type": "select", "default": "Cartoons",
+      "options": [
+        { "value": "Cartoons", "label": "Cartoons" },
+        { "value": "Short cartoons", "label": "Short cartoons" },
+        { "value": "Silent films", "label": "Silent films" }
+      ] },
+    { "key": "remember", "label": "Remember what I played", "type": "boolean", "default": true,
+      "description": "Kept on this device only, for the row \"played lately\". Switch it off and the list is erased the next time you play something." },
+    {
+      "group": "Playing",
+      "description": "Which versions of a film you're offered, and with which subtitles.",
+      "settings": [
+        { "key": "tallest", "label": "Highest quality", "type": "select", "default": "1080",
+          "options": [
+            { "value": "2160", "label": "4K" },
+            { "value": "1080", "label": "1080p" },
+            { "value": "720", "label": "720p" },
+            { "value": "480", "label": "480p" }
+          ] },
+        { "key": "languages", "label": "Subtitle languages", "type": "multiselect", "default": [],
+          "description": "Pick none to see them all.",
+          "options": [
+            { "value": "en", "label": "English" },
+            { "value": "fr", "label": "French" },
+            { "value": "de", "label": "German" },
+            { "value": "es", "label": "Spanish" },
+            { "value": "ar", "label": "Arabic" }
+          ] }
+      ]
+    },
+    {
+      "group": "Live TV",
+      "settings": [
+        { "key": "channel", "label": "Show the test channel", "type": "boolean", "default": false,
+          "description": "A test video that stands in for a channel, to try Live TV with." }
+      ]
+    }
+  ]
+}

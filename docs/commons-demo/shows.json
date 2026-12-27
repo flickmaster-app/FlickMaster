@@ -1,0 +1,13 @@
+[
+  {
+    "id": "commons:show:caminandes",
+    "name": "Caminandes",
+    "year": 2013,
+    "description": "A llama called Koro against the rest of Patagonia. Open films by the Blender Foundation.",
+    "episodes": [
+      { "title": "Llama Drama", "file": "File:Caminandes- Llama Drama - Short Movie.ogv" },
+      { "title": "Gran Dillama", "file": "File:Caminandes - Gran Dillama - Blender Foundation's new Open Movie.webm" },
+      { "title": "Llamigos", "file": "File:Caminandes 3 - Llamigos - Blender Animated Short.webm" }
+    ]
+  }
+]
