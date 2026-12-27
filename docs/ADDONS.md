@@ -275,7 +275,7 @@ List your catalogues in the manifest:
 **`catalog(request)`** receives `{ id, type, skip, search, genre }` and returns titles:
 
 ```json
-[{ "id": "myserver:123", "type": "movie", "name": "Safari Trip", "year": 2021,
+[{ "id": "myserver:123", "type": "movie", "name": "Summer Trip", "year": 2021,
    "poster": "https://example.com/poster.jpg", "background": "https://example.com/wide.jpg",
    "rating": 7.5, "genres": ["Travel"] }]
 ```
