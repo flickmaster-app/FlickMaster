@@ -138,6 +138,8 @@ Write hosts as `api.example.com`, `*.example.com` or `192.168.1.*`. Use `setting
 
 `select` and `multiselect` need `"options": [{ "value": "en", "label": "English" }]`. You can add a `description`, a `default`, and `"required": true` to any setting. Descriptions are always shown in full, so write as much as people need.
 
+Long keys and addresses are no trouble on a TV: people can press **Type it on your phone**, scan a code, and paste them there. You don't have to do anything for it.
+
 To sort settings into sections, put those that belong together inside a group. All settings share one card, and each group gets its own heading in it:
 
 ```json
