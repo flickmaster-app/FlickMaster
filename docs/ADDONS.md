@@ -487,7 +487,7 @@ From version 0.1.116, FlickMaster looks once a day, when it opens. If the `versi
 
 Without `updateUrl`, FlickMaster looks at the address the add-on was installed from. One installed from a file then stays as it is.
 
-To keep others from reading your files, install the add-on in FlickMaster, tap the share button on its page, switch on **Lock the shared file** and tap **Share**. The shared .zip installs as usual but can't be opened, and stays locked when passed on. It isn't a safe for secrets: never put passwords or private keys in an add-on. Keep your own unlocked copy.
+To keep others from reading your files, install the add-on in FlickMaster, tap the share button on its page, switch on **Share as a secured add-on** and tap **Share**. The shared .zip installs as usual but can't be opened, and stays locked when passed on. It isn't a safe for secrets: never put passwords or private keys in an add-on. Keep your own unlocked copy.
 
 Friends can also pass your add-on on: **Account**, **Share add-ons** puts the ones they tick in one file, without their settings. One you've locked stays locked in it. Such a file needs FlickMaster 0.1.116 or newer to open.
 
