@@ -113,12 +113,13 @@ To copy all your add-ons at once, use **Sync with TV** in Account.
 
 ### Share one with a friend
 
-On your phone, open **Account**, tap **Share add-ons**, tick the ones to send and tap **Share**. Several go as one file. Your friend opens it with FlickMaster, sees what's inside and installs them together. Your settings and sign-ins aren't sent.
+On your phone, open **Account**, tap **Share**, then **Share my add-ons**. Tick the ones to send and tap **Share link**. Your friend opens the link, sees what's inside and installs them together. Switch on **Include the app** if they don't have FlickMaster yet. Your settings and sign-ins aren't sent.
 
-- **Lock the shared file** keeps others from opening it to see how an add-on is made. It stays locked when they pass it on.
+- **Send as file** sends them as one file, for when they're too big for a link.
+- **Share as a secured add-on** keeps others from seeing how an add-on is made. It stays locked when they pass it on.
 - An add-on that runs online is shared as its web address. Check the address first, as it can contain your sign-in.
 - On a TV, **Share** sends one add-on to a phone or TV on the same Wi-Fi.
-- A file with several add-ons needs FlickMaster 0.1.116 or newer.
+- A link needs FlickMaster 0.1.126 or newer, and a file with several add-ons 0.1.116.
 
 Only share add-ons for content you have the right to offer.
 
@@ -149,14 +150,14 @@ It doesn't host or supply videos. The included add-ons find free films and play 
 You may see a short ad before a video starts, never in the middle of one.
 
 **Android says the app is from an unknown source.**
-Android says this about every app installed from outside the Play Store. Get FlickMaster only from this page, or from a friend using **Share app**.
+Android says this about every app installed from outside the Play Store. Get FlickMaster only from this page, or from a friend using **Share**.
 
 **How do I know it's the real app?**
 Download it only from this page, and avoid "mod" or "premium" versions: they aren't ours. If the app says it isn't the official FlickMaster, uninstall it and get it again from here. Every official version is signed with the certificate whose SHA-256 fingerprint is `3c898b4487debe7787f0f64eda7a43660f0202cc72905361ec0a8a9c450ce7e8`.
 
 ## Share it
 
-Know someone who keeps turning the volume up for the talking and down for the explosions? Send them this page. If you already have the app, **Share app**, under Account, passes it straight to a friend's phone or TV.
+Know someone who keeps turning the volume up for the talking and down for the explosions? Send them this page. If you already have the app, **Share**, under Account, passes it straight to a friend's phone or TV.
 
 ## Contact
 

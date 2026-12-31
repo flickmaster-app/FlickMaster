@@ -107,6 +107,7 @@ To try it, [download the zip](https://flickmaster.pages.dev/assets/commons-demo.
 | `primary` | `true` if it should come first among add-ons that do the same job. FlickMaster then ticks **Make primary** when someone installs or updates it; they can untick it. Files on the device still come before it. Leave it out for add-ons that are only a backup. |
 | `minAppVersion` | The oldest FlickMaster version your add-on works with, such as `"0.1.110"`. On an older version, FlickMaster asks people to update the app first instead of installing it. Leave it out if it works everywhere. |
 | `website` | Your add-on's own web page, starting with `https://`, for help and news. FlickMaster shows it before installing and on the add-on's page, where people can open it, or scan it on a TV. It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
+| `icon` | The address of a logo, starting with `https://`. Only for `remote` add-ons; a `package` carries its own, see below. Optional. |
 | `whatsNew` | What this version brings, in a few plain lines (`\n` starts a new one). FlickMaster shows it when people update, and on the add-on's page. It needs FlickMaster 0.1.116. Optional. |
 | `updateUrl` | Where new versions are, starting with `https://`: the address of your zip, or of a manifest with `packageUrl`. One address, or a list that's tried in order. See [Publish and update](#publish-and-update). It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
 | `permissions.hosts` | The only sites its code may contact |
@@ -121,6 +122,12 @@ To try it, [download the zip](https://flickmaster.pages.dev/assets/commons-demo.
 | `ratings` | `ratings(media)` | Scores |
 | `parents_guide` | `parentsGuide(media)` | What's in a title |
 | `live` | `channels()`, and `resolveChannel(channel)` if needed | Live TV channels, with a guide |
+
+### Logo
+
+Put a square picture called `logo.png` next to `manifest.json` in the zip. There's nothing to fill in. FlickMaster shows it in the list of add-ons, before installing and when sharing. Without one, people see the first letter of the name.
+
+256 × 256 pixels is plenty. `logo.webp` and `logo.jpg` work too. A logo over 512 KB isn't shown. Use only a picture you made or may use, never the logo of another company. When your add-on's files are shared inside a link, the logo stays behind to keep the link short. It needs FlickMaster 0.1.126; older versions ignore it.
 
 ### Hosts
 
@@ -440,7 +447,7 @@ In the catalogue add-on, add `"providesIdPrefixes": ["myserver:"]`. Use `worksWi
 
 **Your add-on is yours.** You keep the copyright and decide how others may use it and pass it on. You're also responsible for what it does and for having the rights it needs. Add a licence or a line in the description if you want to say what's allowed.
 
-- **Share a zip.** Put it online and give people the address, or send them the file.
+- **Share a zip.** Put it online and give people the address, or send them the file or a link from the app, see [Share it from the app](#share-it-from-the-app).
 - **Share a manifest.** Put `manifest.json` online with `"packageUrl"` set to the zip's address. People install from the address of the manifest.
 - **Update.** Raise `version`, keep the same `id`, and replace the file at the same address. Installing it again always replaces the old one. A remote add-on's answers change as soon as your server's do.
 
@@ -487,11 +494,36 @@ From version 0.1.116, FlickMaster looks once a day, when it opens. If the `versi
 
 Without `updateUrl`, FlickMaster looks at the address the add-on was installed from. One installed from a file then stays as it is.
 
-To keep others from reading your files, install the add-on in FlickMaster, tap the share button on its page, switch on **Share as a secured add-on** and tap **Share**. The shared .zip installs as usual but can't be opened, and stays locked when passed on. It isn't a safe for secrets: never put passwords or private keys in an add-on. Keep your own unlocked copy.
+### Share it from the app
 
-Friends can also pass your add-on on: **Account**, **Share add-ons** puts the ones they tick in one file, without their settings. One you've locked stays locked in it. Such a file needs FlickMaster 0.1.116 or newer to open.
+On your phone, open **Account**, tap **Share** at the top and choose **Share my add-ons**, or tap the share button on an add-on's own page. Your settings and sign-ins are never sent.
 
-Before you share it, check that:
+- **Share link** sends one or more add-ons in a single link. Switch on **Include the app** for friends who don't have FlickMaster yet: the page the link opens then helps them get it first. Links need FlickMaster 0.1.126.
+- **Send as file** sends them as one file, for example when they're too big for a link. A file with several add-ons needs FlickMaster 0.1.116 or newer to open.
+
+**What's in a link.** If your add-on has an `updateUrl`, FlickMaster first downloads it from there, the way your friend's phone will. If that works, only the address goes in the link, so the link stays short however big your add-on is. The add-on at the address must have the same `id`, and the same `version` or a newer one.
+
+If `updateUrl` is a list, the first address that works is used. If none works, or your add-on has no `updateUrl`, its files go in the link instead. A chat message can hold only a few thousand letters, so that suits small add-ons. For a bigger one, the app offers **Send as file**.
+
+An address is read when your friend opens the link, so they get your newest version. Files in a link stay the version you sent.
+
+An add-on on a web server has no files to send: its address always goes in the link.
+
+### Share it as a secured add-on
+
+To keep others from reading your files, switch on **Share as a secured add-on** before you share. People can install and use it, but not open or copy its files, and it stays secured when they pass it on. The switch isn't shown for one that's already secured.
+
+To let a secured add-on update itself, put the secured zip online, not the open one:
+
+1. Install your add-on in FlickMaster.
+2. Share it with **Share as a secured add-on** on and **Send as file**, for example to yourself.
+3. Put that zip online at your `updateUrl`, or at the `packageUrl` of your online manifest. Do this again for each new version.
+
+If the zip at the address is open to read, a link to a secured add-on carries its files instead of the address. Keep your own unlocked copy: a secured one can't be opened again. It isn't a safe for secrets either, so never put passwords or private keys in an add-on.
+
+### Before you share it
+
+Check that:
 
 - it works on a phone and a TV
 - `permissions.hosts` lists only what it needs
