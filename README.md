@@ -122,9 +122,9 @@ On your phone, open **Account**, tap **Share add-ons**, tick the ones to send an
 
 Only share add-ons for content you have the right to offer.
 
-### Get a friend's add-ons
+### Where do I get add-ons?
 
-New here? FlickMaster asks after the welcome. Later it's under Account, on the add-on pages beside **Upload a .zip file**, and in a title's **Sources**: **Get a friend's add-ons**. Tap **Ask a friend**. It sends them a message with the steps.
+New here? FlickMaster asks after the welcome. Later it's under Account, on the add-on pages beside **Upload a .zip file**, as **Where do I get add-ons?**, and in a title's **Sources** as **Get more add-ons**. Tap **Ask a friend**. It sends them a message with the steps.
 
 ### Look after them
 
