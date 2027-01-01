@@ -57,7 +57,7 @@ This one plays a single free film.
 4. In FlickMaster, open **Account → Video sources → Upload a .zip file** and choose the zip.
 5. Open the film's page and press Play.
 
-If it doesn't work, open the add-on's page and read **Recent activity**. Anything you write with `log.info(...)` appears there.
+If it doesn't work, open the add-on's page and read **Recent activity**. Anything you write with `log.info(...)` appears there. [Test mode](#test-mode) makes trying things out quicker.
 
 ## A complete example
 
@@ -107,6 +107,9 @@ To try it, [download the zip](https://flickmaster.pages.dev/assets/commons-demo.
 | `primary` | `true` if it should come first among add-ons that do the same job. FlickMaster then ticks **Make primary** when someone installs or updates it; they can untick it. Files on the device still come before it. Leave it out for add-ons that are only a backup. |
 | `minAppVersion` | The oldest FlickMaster version your add-on works with, such as `"0.1.110"`. On an older version, FlickMaster asks people to update the app first instead of installing it. Leave it out if it works everywhere. |
 | `website` | Your add-on's own web page, starting with `https://`, for help and news. FlickMaster shows it before installing and on the add-on's page, where people can open it, or scan it on a TV. It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
+| `support` | A page where people can give you something, such as `"https://ko-fi.com/yourname"`. It starts with `https://`. FlickMaster shows **Support the maker** on the add-on's page, with the whole address before it opens. The money goes to you; FlickMaster takes nothing. Not shown in the Google Play version. It needs FlickMaster 0.1.128; older versions ignore it. Optional. |
+| `maker` | The address of your maker's page, starting with `https://`. See [Your maker's page](#your-makers-page). Your add-on has to be signed. Not shown in the Google Play version. It needs FlickMaster 0.1.128; older versions ignore it. Optional. |
+| `signIn` | `true` if people sign in with a code. See [Sign in with a code](#sign-in-with-a-code). Only for `package` add-ons. It needs FlickMaster 0.1.128. Optional. |
 | `icon` | The address of a logo, starting with `https://`. Only for `remote` add-ons; a `package` carries its own, see below. Optional. |
 | `whatsNew` | What this version brings, in a few plain lines (`\n` starts a new one). FlickMaster shows it when people update, and on the add-on's page. It needs FlickMaster 0.1.116. Optional. |
 | `updateUrl` | Where new versions are, starting with `https://`: the address of your zip, or of a manifest with `packageUrl`. One address, or a list that's tried in order. See [Publish and update](#publish-and-update). It needs FlickMaster 0.1.116; older versions ignore it. Optional. |
@@ -236,6 +239,25 @@ Every field is optional, but each result needs a `url` or some `data` for `resol
 `resolve` returns the link as text, or an object with `url` and any of `headers`, `subtitles`, `mimeType`, `chapters` and `expiresAt`.
 
 If a link stops working, FlickMaster may ask you for a new one, so give each result a steady `id`.
+
+### Say why there's nothing
+
+When you have nothing to offer and the person can do something about it, return an object with a `message` instead of an empty list. FlickMaster shows it in **Sources** with your add-on's name.
+
+```js
+return { streams: [], message: { text: "Your sign-in has ended. Sign in again to keep watching.", action: "settings" } };
+```
+
+`action` adds one button, or leave it out:
+
+| `action` | The button |
+|---|---|
+| `settings` | **Open its settings**, if your add-on has settings |
+| `website` | **Open its website**, if the manifest has a `website` |
+| `signin` | **Sign in**, or **Sign in again**, if your manifest has `"signIn": true` |
+| `retry` | **Search again**, for when something has to be switched on first |
+
+Write one or two short sentences, up to 200 characters. Links are taken out. If you return streams too, the message isn't shown. It needs FlickMaster 0.1.128; older versions show an empty list.
 
 ## Subtitles
 
@@ -384,6 +406,50 @@ const films = await cache.use("films", 6 * 3600, () => http.getJson("https://api
 
 **Limits.** Each call has 30 seconds and 64 MB of memory, and starts fresh, so keep anything you need later in `storage` or `cache`. There is no access to files, other add-ons, or sites missing from `permissions.hosts`. If your code throws an error, FlickMaster shows it on your add-on's page and carries on with the others.
 
+## Sign in with a code
+
+If your service has accounts, people don't have to type a password on their TV. Your add-on shows a code, they approve it on your own website with their phone, and the TV goes on by itself. FlickMaster never sees their password.
+
+Put `"signIn": true` and `"minAppVersion": "0.1.128"` in the manifest, and export these functions:
+
+```js
+export default {
+  // Ask your server for a code.
+  async signIn(_, ctx) {
+    const r = await http.postJson("https://api.example.com/device/start", {});
+    return {
+      url: r.urlWithCode,            // opened on the phone, best with the code in it
+      page: "https://example.com/tv", // a short address, for who types it
+      code: r.userCode,              // what both screens show, such as "KTRM-4821"
+      every: 5,                      // seconds between two looks
+      expiresIn: 600,                // seconds the code works
+      data: { deviceCode: r.deviceCode },
+    };
+  },
+
+  // Called every few seconds with your `data`. Return null while you wait.
+  async checkSignIn(data, ctx) {
+    const r = await http.postJson("https://api.example.com/device/check", data);
+    if (!r.token) return null;
+    await storage.set("token", r.token);
+    return { name: r.name };
+  },
+
+  // Optional: tell your server.
+  async signOut(_, ctx) {
+    await http.postJson("https://api.example.com/sign-out", { token: await storage.get("token") });
+  },
+};
+```
+
+- Keep the sign-in in `storage`. Signing out empties it, also without a `signOut` function.
+- If the person says no on your website, return `{ error: "You said no on the website." }`.
+- Until someone has signed in, your add-on stays off. Signing in switches it on.
+- When the sign-in ends, return a message with `action: "signin"`, see [Say why there's nothing](#say-why-theres-nothing).
+- Each device signs in by itself. A sign-in is never shared or synced.
+- Your website should show the same code and ask before it approves, so nobody approves a stranger's TV.
+- Your own server must check the sign-in each time it gives out a video. A key inside an add-on can be found.
+
 ## Web pages
 
 Some sites build their content with JavaScript, so `http.get` finds nothing useful. An add-on with `"webview": true` in `permissions` can load a page in the background, with Android's own WebView, and read it. Whoever installs an add-on sees which sites it connects to, and whether it loads web pages, so say why in your description.
@@ -443,6 +509,18 @@ If your video add-on relies on another add-on's catalogue, say so. When someone 
 
 In the catalogue add-on, add `"providesIdPrefixes": ["myserver:"]`. Use `worksWith` in place of `requires` for add-ons that are only a good match.
 
+## Test mode
+
+While you're working on an add-on, you don't have to install it again after every change.
+
+1. Put your zip at a web address, such as a small web server on your computer, and install the add-on from there.
+2. Open the add-on's page. Under **For makers**, switch on **Test mode**.
+3. Change your code, zip it, and press **Reload now**. The version number can stay the same, and the settings stay as they are.
+
+In test mode, **Sources** also shows your add-on's error as it is, with the file and the line, and a button that reloads the add-on and searches again. If the new zip asks for more hosts or does more than before, FlickMaster shows that and asks first.
+
+Test mode is only on that device and only for that add-on. Secured add-ons don't have it. It needs FlickMaster 0.1.128.
+
 ## Publish and update
 
 **Your add-on is yours.** You keep the copyright and decide how others may use it and pass it on. You're also responsible for what it does and for having the rights it needs. Add a licence or a line in the description if you want to say what's allowed.
@@ -494,6 +572,55 @@ From version 0.1.116, FlickMaster looks once a day, when it opens. If the `versi
 
 Without `updateUrl`, FlickMaster looks at the address the add-on was installed from. One installed from a file then stays as it is.
 
+### Sign your add-on
+
+Sign your add-on so nobody else can put out an update in your name. Once someone has your signed add-on, FlickMaster only updates it with one signed with the same key. Anything else with the same `id` is refused, also when it comes in a file or a link.
+
+On your phone, install your add-on and open its page. Under **For makers**:
+
+1. Tap **Sign this add-on**, then **Make my key**. You do this once; the same key signs all your add-ons.
+2. Choose a password and save the key's file somewhere safe. **If you lose the key, you can't update the add-ons you signed with it. Nobody can make it again, not even us.** Never give the file to anyone.
+3. Share your add-on, or use **Send as file** and put that zip online. The signature is inside.
+
+For each new version, install the new zip on your phone, tap **Sign it** when FlickMaster asks, and send it as a file again. Put that signed zip online: an unsigned one is refused. In test mode, **Reload now** signs it for you.
+
+On a new phone, tap **Upload my key** and choose the file you saved.
+
+Good to know:
+
+- **Signed** on an add-on's page means it comes from the same maker as before. It doesn't say who that is.
+- Sign first, then share it as a secured add-on if you want to. The signature goes along.
+- If people already have your add-on unsigned, put the signed one at its `updateUrl`. They get it from there; a signed file from someone else can't take its place.
+- If you change anything in a signed zip by hand, it can't be installed. Sign it again.
+- Add-ons on a web server can't be signed. Their address shows who they're from.
+- It needs FlickMaster 0.1.128. Older versions install signed add-ons too, but don't check them.
+
+### Your maker's page
+
+Your page in FlickMaster shows all your add-ons, and people can follow you. When you add one, FlickMaster tells your followers on their Home. You don't write that message, and it comes at most once a week. Nobody counts followers, not even us.
+
+Put a file such as this online:
+
+```json
+{
+  "name": "Your name",
+  "about": "We make add-ons for home servers and free films.",
+  "picture": "https://example.com/me.png",
+  "website": "https://example.com",
+  "support": "https://ko-fi.com/yourname",
+  "key": "your maker code",
+  "addons": [
+    { "id": "yourname.films", "name": "My films", "description": "Films anyone may watch", "version": "1.1.0", "url": "https://example.com/films/manifest.json" }
+  ]
+}
+```
+
+1. Sign your add-on. Then tap **Signed by you** to copy your maker code, and paste it as `key`. It's no secret.
+2. Put the file's address in your add-ons' manifests as `maker`, and sign them.
+3. To add a new add-on, add it to the list in the file.
+
+People open your page by tapping your name on an add-on's page. It only opens if the `key` in the file is the one your add-on was signed with, and **Get** only installs add-ons signed with it too. `about`, `picture`, `website`, `support`, `description` and `version` are optional. All addresses start with `https://`.
+
 ### Share it from the app
 
 On your phone, open **Account**, tap **Share** at the top and choose **Share my add-ons**, or tap the share button on an add-on's own page. Your settings and sign-ins are never sent.
@@ -529,5 +656,5 @@ Check that:
 
 - it works on a phone and a TV
 - `permissions.hosts` lists only what it needs
-- your zip contains no passwords or private keys
+- your zip contains no passwords or private keys, nor the file with your signing key
 - the description says plainly what it does
