@@ -501,6 +501,8 @@ On your phone, open **Account**, tap **Share** at the top and choose **Share my 
 - **Share link** sends one or more add-ons in a single link. Switch on **Include the app** for friends who don't have FlickMaster yet: the page the link opens then helps them get it first. Links need FlickMaster 0.1.126.
 - **Send as file** sends them as one file, for example when they're too big for a link. A file with several add-ons needs FlickMaster 0.1.116 or newer to open.
 
+On a TV, pick one add-on. **Share link** shows a code to scan with a phone, and **Send over Wi-Fi** sends it to a phone or TV nearby. A link that's too long for a code can only go over Wi-Fi. The code needs FlickMaster 0.1.127 on the TV.
+
 **What's in a link.** If your add-on has an `updateUrl`, FlickMaster first downloads it from there, the way your friend's phone will. If that works, only the address goes in the link, so the link stays short however big your add-on is. The add-on at the address must have the same `id`, and the same `version` or a newer one.
 
 If `updateUrl` is a list, the first address that works is used. If none works, or your add-on has no `updateUrl`, its files go in the link instead. A chat message can hold only a few thousand letters, so that suits small add-ons. For a bigger one, the app offers **Send as file**.
